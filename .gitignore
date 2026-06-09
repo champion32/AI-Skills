@@ -1,0 +1,8 @@
+temp_issue.perfetto-trace
+*.perfetto-trace
+*.trace
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
