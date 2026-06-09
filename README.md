@@ -1,14 +1,22 @@
-# Perfetto-Skill
+# AI-Skills
 
-基于 [Perfetto](https://perfetto.dev/) 与 AI IDE Agent 的 Android 性能自动化诊断方案。
+面向 Cursor 等 AI IDE 的 Agent Skill 合集：声明式 `SKILL.md` 编排 + 本地脚本执行，源码与密钥始终留在本地。
+
+| Skill | 说明 |
+|-------|------|
+| [performance-profiler](./skills/performance-profiler/) | 基于 [Perfetto](https://perfetto.dev/) 的 Android 性能自动化诊断 |
+
+---
+
+## performance-profiler
 
 用户用自然语言描述卡顿场景 → Agent 在真机采集 Trace → Python 脚本提纯 JSON 指纹 → Agent 按需读源码 → 输出带引用的诊断报告与修复建议。
 
-## 核心技术方案
+### 核心技术方案
 
 本方案用 **Skill 目录**（`SKILL.md` + `scripts/2_trace_filter.py`）完成「真机采样 → 内核提纯 → 源码定责 → 可执行修复」闭环，**源码与密钥始终留在本地**。
 
-### 设计原则
+#### 设计原则
 
 | 原则 | 说明 |
 |------|------|
@@ -18,7 +26,7 @@
 | 按需读源码 | Agent 按 JSON 线索精准打开相关 `.kt` / `.java` / `.xml`，不全量外传 |
 | 可落地修复 | 诊断结论须带文件路径 + 代码片段，并询问是否直接在 IDE 内改码 |
 
-### 整体架构
+#### 整体架构
 
 ```mermaid
 flowchart TB
@@ -36,7 +44,7 @@ flowchart TB
 
 ---
 
-### Phase 1：Trace 采集（14 步 adb 流程）
+#### Phase 1：Trace 采集（14 步 adb 流程）
 
 由 Agent 逐步执行 `SKILL.md` 中的命令，**不可合并、不可跳过**。本阶段是唯一允许与用户交互的阶段。
 
@@ -55,7 +63,7 @@ flowchart TB
 
 ---
 
-### Phase 2：协议解析（`scripts/2_trace_filter.py`）
+#### Phase 2：协议解析（`scripts/2_trace_filter.py`）
 
 将二进制 `.perfetto-trace` 转为 Agent 可消费的 **结构化 JSON**（stdout）；进度与 SQL 原始行在 stderr，避免污染 JSON 解析。
 
@@ -92,7 +100,7 @@ flowchart TB
 
 ---
 
-### Phase 3：源码溯源
+#### Phase 3：源码溯源
 
 Agent 禁止在未读源码前输出结论。根据 Phase 2 JSON，在**当前 Android 工程**内搜索并深度阅读：
 
@@ -103,7 +111,7 @@ Agent 禁止在未读源码前输出结论。根据 Phase 2 JSON，在**当前 A
 
 ---
 
-### Phase 4：诊断交付
+#### Phase 4：诊断交付
 
 读完源码后，报告须包含四部分：
 
@@ -114,7 +122,7 @@ Agent 禁止在未读源码前输出结论。根据 Phase 2 JSON，在**当前 A
 
 ---
 
-### Agent 行为禁令（SKILL 强制约束）
+#### Agent 行为禁令（SKILL 强制约束）
 
 1. 解析出 JSON 后**必须**先完整展示给用户核验，**禁止**输出 SQL 中间过程数据。
 2. **禁止**未读源码就下诊断结论。
@@ -123,7 +131,7 @@ Agent 禁止在未读源码前输出结论。根据 Phase 2 JSON，在**当前 A
 
 ---
 
-### 单独运行分析脚本（跳过采集）
+#### 单独运行分析脚本（跳过采集）
 
 若已有 Trace 文件，可直接执行 Phase 2：
 
@@ -136,12 +144,13 @@ python3 .cursor/skills/performance-profiler/scripts/2_trace_filter.py ./your.tra
 ## 仓库结构
 
 ```
-Perfetto-Skill/
+AI-Skills/
 ├── skills/
 │   └── performance-profiler/
 │       ├── SKILL.md                    # Agent 行为契约
 │       └── scripts/
-│           └── 2_trace_filter.py       # Trace SQL 分析脚本
+│           ├── 2_trace_filter.py       # Trace SQL 分析脚本
+│           └── trace_processor_shell   # 本地 TraceProcessor 引擎（可选）
 ├── requirements.txt                    # Python 依赖
 ├── .gitignore
 └── README.md
@@ -191,7 +200,7 @@ your-android-project/
 在 Android 项目或本机任意目录执行：
 
 ```bash
-pip3 install -r /path/to/Perfetto-Skill/requirements.txt
+pip3 install -r /path/to/AI-Skills/requirements.txt
 ```
 
 ### 3. 唤起示例
