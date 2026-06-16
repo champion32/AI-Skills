@@ -17,6 +17,7 @@
 | Skill | 功能 | 文档 |
 |-------|------|------|
 | performance-profiler | Android 真机 Trace 采集与卡顿诊断：自然语言触发 → Perfetto 采样 → SQL 提纯 JSON 指纹 → 源码定责与修复建议 | [README](./skills/performance-profiler/README.md) |
+| dev-reporting-guide | 五类技术汇报模板：故障进展、复盘、向上同步、阶段任务、人员情况；结论先行、选项带推荐、事实与推断分离 | [README](./skills/dev-reporting-guide/README.md) |
 
 ## 仓库结构
 
